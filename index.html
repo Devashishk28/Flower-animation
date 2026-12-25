@@ -62,10 +62,6 @@ input {
 
 <div id="ui">
   <button id="replay">🌸 Play again</button>
-  <label>
-    📷 Your photo
-    <input id="photo" type="file" accept="image/*">
-  </label>
 </div>
 
 <div id="credit">By Devashishhh...</div>
@@ -753,34 +749,24 @@ function buildPicture(img) {
 
 }
 
-// PHOTO UPLOAD
-
-document.getElementById('photo').onchange = (e) => {
-
-  const f = e.target.files[0];
-
-  if (!f) return;
-
-  const img = new Image();
-
-  img.onload = () => {
-
-    buildPicture(img);
-    URL.revokeObjectURL(img.src);
-
-  };
-
-  img.onerror = () => {
-    console.error('Could not load selected image.');
-  };
-
-  img.src = URL.createObjectURL(f);
-
-};
-
 // CAMERA
 
 let start = performance.now();
+
+// AUTOMATIC FIXED PHOTO
+
+const fixedPhoto = new Image();
+
+fixedPhoto.onload = () => {
+  console.log('Fixed photo loaded successfully');
+  buildPicture(fixedPhoto);
+};
+
+fixedPhoto.onerror = () => {
+  console.error('Could not load assets/fixed-photo.webp');
+};
+
+fixedPhoto.src = './assets/fixed-photo.webp';
 
 document.getElementById('replay').onclick = () => {
 
