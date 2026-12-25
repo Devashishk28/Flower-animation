@@ -46,6 +46,25 @@ input {
   font-size: 12px;
   opacity: .55;
 }
+
+/* MUSIC BUTTON */
+#musicToggle {
+  position: fixed;
+  right: 20px;
+  bottom: 25px;
+  z-index: 9999;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(20, 15, 25, 0.9);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.4);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 </style>
 
 <script type="importmap">
@@ -66,6 +85,12 @@ input {
 
 <div id="credit">By Devashishhh...</div>
 
+<!-- BACKGROUND MUSIC -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="./assets/song.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicToggle" title="Mute / Unmute">🔊</button>
 <script type="module">
 
 import * as THREE from 'three';
@@ -229,6 +254,7 @@ function flowerTexture() {
       x.fill();
 
       x.restore();
+
     }
 
     x.fillStyle = '#ffd36b';
@@ -892,6 +918,68 @@ renderer.setAnimationLoop(() => {
 
   controls.update();
   composer.render();
+
+});
+
+// BACKGROUND MUSIC
+
+const music = document.getElementById('bgMusic');
+const musicToggle = document.getElementById('musicToggle');
+
+music.volume = 0.5;
+
+async function playMusic() {
+
+  try {
+
+    await music.play();
+
+    musicToggle.textContent = music.muted ? '🔇' : '🔊';
+
+  } catch (error) {
+
+    console.log('Autoplay blocked. Waiting for user interaction.');
+
+    musicToggle.textContent = '🔇';
+
+  }
+
+}
+
+// Attempt autoplay when website opens
+playMusic();
+
+// Start music on first user interaction if autoplay was blocked
+function startMusicOnInteraction() {
+
+  if (music.paused) {
+    playMusic();
+  }
+
+  document.removeEventListener('pointerdown', startMusicOnInteraction);
+  document.removeEventListener('keydown', startMusicOnInteraction);
+
+}
+
+document.addEventListener('pointerdown', startMusicOnInteraction);
+document.addEventListener('keydown', startMusicOnInteraction);
+
+// Mute / Unmute button
+
+musicToggle.addEventListener('click', async () => {
+
+  if (music.paused) {
+
+    await playMusic();
+
+  } else {
+
+    music.muted = !music.muted;
+
+    musicToggle.textContent =
+      music.muted ? '🔇' : '🔊';
+
+  }
 
 });
 
